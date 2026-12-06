@@ -9,11 +9,21 @@ import { join } from "node:path";
 const LINE =
   "It's Friday, the change is tiny, nobody uses this on weekends, and I'll watch the dashboards from my phone — from the bar.";
 
-function main(): void {
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "output";
-  if (LINE.length < 1 || LINE.length > 140) {
-    throw new Error("entry line must be 1 to 140 characters, got " + LINE.length);
+function checkLine(line: string): void {
+  if (line.length < 1 || line.length > 140) {
+    throw new Error("entry line must be 1 to 140 characters, got " + line.length);
   }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry line must be a single line");
+  }
+  if (line.trim().length === 0) {
+    throw new Error("entry line must not be only white space");
+  }
+}
+
+function main(): void {
+  checkLine(LINE);
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "output";
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
   try {
